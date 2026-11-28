@@ -2,6 +2,7 @@
 from django.urls import path
 
 from .views import (
+    WeatherMetadataView,
     WeatherRecordListView,
     WeatherYearView,
     WeatherSummaryView,
@@ -12,6 +13,12 @@ urlpatterns = [
         "",
         WeatherRecordListView.as_view(),
         name="weather-list",
+    ),
+
+    path(
+        "metadata/",
+        WeatherMetadataView.as_view(),
+        name="weather-metadata",
     ),
 
     path(

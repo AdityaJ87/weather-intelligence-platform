@@ -1,6 +1,5 @@
 
 from django.db.models import Avg, Min, Max, Count
-from django.shortcuts import get_object_or_404
 
 from rest_framework import generics
 from rest_framework.response import Response
@@ -8,6 +7,135 @@ from rest_framework.views import APIView
 
 from .models import WeatherRecord
 from .serializers import WeatherRecordSerializer
+
+
+# Display metadata for supported Met Office parameters.
+PARAMETER_METADATA = {
+    "Tmax": {
+        "label": "Maximum temperature",
+        "unit": "°C",
+    },
+    "Tmin": {
+        "label": "Minimum temperature",
+        "unit": "°C",
+    },
+    "Tmean": {
+        "label": "Mean temperature",
+        "unit": "°C",
+    },
+    "Rainfall": {
+        "label": "Rainfall",
+        "unit": "mm",
+    },
+    "Sunshine": {
+        "label": "Sunshine duration",
+        "unit": "hours",
+    },
+}
+
+REGION_METADATA = {
+    "UK": "United Kingdom",
+    "England": "England",
+    "Scotland": "Scotland",
+    "Wales": "Wales",
+}
+
+
+class WeatherMetadataView(APIView):
+    """
+    GET /api/weather/metadata/
+
+    Returns available parameters, regions, dataset combinations,
+    measurement units and year ranges based on database records.
+    """
+
+    def get(self, request):
+
+        datasets = (
+            WeatherRecord.objects
+            .values("parameter", "region")
+            .annotate(
+                total_records=Count("id"),
+                min_year=Min("year"),
+                max_year=Max("year"),
+            )
+            .order_by("parameter", "region")
+        )
+
+        combinations = []
+        available_parameters = set()
+        available_regions = set()
+
+        for dataset in datasets:
+            parameter = dataset["parameter"]
+            region = dataset["region"]
+
+            available_parameters.add(parameter)
+            available_regions.add(region)
+
+            parameter_info = PARAMETER_METADATA.get(
+                parameter,
+                {
+                    "label": parameter,
+                    "unit": "Unknown",
+                },
+            )
+
+            combinations.append({
+                "parameter": parameter,
+                "parameter_label": parameter_info["label"],
+                "unit": parameter_info["unit"],
+                "region": region,
+                "region_label": REGION_METADATA.get(
+                    region,
+                    region,
+                ),
+                "total_records": dataset["total_records"],
+                "year_range": {
+                    "min": dataset["min_year"],
+                    "max": dataset["max_year"],
+                },
+            })
+
+        parameters = [
+            {
+                "code": code,
+                "label": PARAMETER_METADATA.get(
+                    code,
+                    {"label": code},
+                )["label"],
+                "unit": PARAMETER_METADATA.get(
+                    code,
+                    {"unit": "Unknown"},
+                )["unit"],
+            }
+            for code in sorted(available_parameters)
+        ]
+
+        regions = [
+            {
+                "code": code,
+                "label": REGION_METADATA.get(code, code),
+            }
+            for code in sorted(available_regions)
+        ]
+
+        year_range = WeatherRecord.objects.aggregate(
+            min_year=Min("year"),
+            max_year=Max("year"),
+        )
+
+        return Response({
+            "parameters": parameters,
+            "regions": regions,
+            "combinations": combinations,
+            "year_range": {
+                "min": year_range["min_year"],
+                "max": year_range["max_year"],
+            },
+            "total_records": WeatherRecord.objects.count(),
+            "total_datasets": len(combinations),
+        })
 
 
 class WeatherRecordListView(generics.ListAPIView):
