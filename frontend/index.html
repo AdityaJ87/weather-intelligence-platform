@@ -15,8 +15,13 @@
 
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <!-- Existing dashboard stylesheet -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
+    <!-- AI assistant stylesheet -->
+    <link rel="stylesheet" href="{% static 'css/assistant.css' %}">
+
+    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
@@ -58,6 +63,12 @@
             <a href="#seasonal-analysis" class="nav-link">
                 <span class="nav-icon">◷</span>
                 Seasonal analysis
+            </a>
+
+            <!-- AI ASSISTANT NAVIGATION -->
+            <a href="#ai-assistant" class="nav-link">
+                <span class="nav-icon">✧</span>
+                AI Assistant
             </a>
 
         </nav>
@@ -514,6 +525,166 @@
         </div>
 
 
+        <!-- =================================================
+             AI CLIMATE ASSISTANT
+        ================================================== -->
+
+        <section
+            id="ai-assistant"
+            class="dashboard-section"
+        >
+
+            <div class="section-heading chart-heading">
+
+                <div>
+                    <div class="eyebrow">
+                        INTELLIGENT CLIMATE ANALYSIS
+                    </div>
+
+                    <h2>AI Climate Assistant</h2>
+
+                    <p class="section-description">
+                        Explore historical UK climate observations using natural language.
+                    </p>
+                </div>
+
+                <span class="chart-unit">
+                    GEMINI + RAG
+                </span>
+
+            </div>
+
+
+            <div class="assistant-card">
+
+                <!-- ASSISTANT HEADER -->
+                <div class="assistant-header">
+
+                    <div class="assistant-avatar">✧</div>
+
+                    <div>
+                        <h3>Climate Intelligence Assistant</h3>
+                        <p>
+                            Powered by Gemini and the UK climate database
+                        </p>
+                    </div>
+
+                    <span class="assistant-status">
+                        <span></span>
+                        Ready
+                    </span>
+
+                </div>
+
+
+                <!-- SUGGESTED QUESTIONS -->
+                <div class="assistant-suggestions">
+
+                    <p class="assistant-suggestions-label">
+                        TRY ASKING
+                    </p>
+
+                    <button
+                        type="button"
+                        class="suggestion-chip"
+                        data-question="Compare average annual rainfall across England, Scotland, Wales and the UK from 2000 to 2020."
+                    >
+                        Compare regional rainfall
+                    </button>
+
+                    <button
+                        type="button"
+                        class="suggestion-chip"
+                        data-question="What were the highest annual maximum temperatures recorded in the UK?"
+                    >
+                        Historical temperature extremes
+                    </button>
+
+                    <button
+                        type="button"
+                        class="suggestion-chip"
+                        data-question="Explain the UK Met Office historical climate dataset and its parameters."
+                    >
+                        Explain the climate dataset
+                    </button>
+
+                </div>
+
+
+                <!-- CHAT MESSAGES -->
+                <div
+                    id="assistantMessages"
+                    class="assistant-messages"
+                    aria-live="polite"
+                    aria-label="Assistant conversation"
+                >
+
+                    <div class="assistant-message assistant-response">
+
+                        <div class="assistant-message-avatar">
+                            ✧
+                        </div>
+
+                        <div class="assistant-message-content">
+                            Hello! I can help you explore UK historical
+                            climate observations, compare regions, identify
+                            extremes and understand climate patterns.
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ERROR MESSAGE -->
+                <div
+                    id="assistantError"
+                    class="assistant-error"
+                    role="alert"
+                    hidden
+                ></div>
+
+
+                <!-- CHAT INPUT -->
+                <form
+                    id="assistantForm"
+                    class="assistant-form"
+                    method="post"
+                >
+
+                    {% csrf_token %}
+
+                    <textarea
+                        id="assistantQuestion"
+                        name="question"
+                        rows="2"
+                        maxlength="2000"
+                        placeholder="Ask a question about UK climate data..."
+                        aria-label="Your climate question"
+                        required
+                    ></textarea>
+
+                    <button
+                        id="assistantSend"
+                        type="submit"
+                    >
+                        Send ↑
+                    </button>
+
+                </form>
+
+
+                <!-- DISCLAIMER -->
+                <div class="assistant-disclaimer">
+                    AI-generated responses should be checked against the
+                    underlying climate observations.
+                </div>
+
+            </div>
+
+        </section>
+
+
         <!-- FOOTER -->
         <footer class="footer">
 
@@ -538,6 +709,9 @@
 
 <!-- DASHBOARD JAVASCRIPT -->
 <script src="{% static 'js/app.js' %}"></script>
+
+<!-- AI ASSISTANT JAVASCRIPT -->
+<script src="{% static 'js/assistant.js' %}"></script>
 
 </body>
 </html>
