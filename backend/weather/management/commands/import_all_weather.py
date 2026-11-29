@@ -4,7 +4,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
-from django.db import transaction
+from django.db import connection, transaction
 
 from weather.models import WeatherRecord
 
@@ -20,6 +20,14 @@ REQUIRED_COLUMNS = {
 }
 
 VALID_PERIOD_TYPES = {"monthly", "seasonal", "annual"}
+
+UNIQUE_FIELDS = [
+    "year",
+    "period",
+    "parameter",
+    "timescale",
+    "region",
+]
 
 
 class Command(BaseCommand):
@@ -53,6 +61,9 @@ class Command(BaseCommand):
 
         self.stdout.write("=" * 65)
         self.stdout.write("UK MET OFFICE - BULK DATABASE IMPORT")
+        self.stdout.write(
+            f"Database backend: {connection.vendor}"
+        )
         self.stdout.write("=" * 65)
 
         all_records = []
@@ -167,6 +178,22 @@ class Command(BaseCommand):
         self.stdout.write("Starting database transaction...")
         self.stdout.write("=" * 65)
 
+        # PostgreSQL requires explicit conflict-target fields.
+        # MySQL uses the table's unique constraints automatically.
+        upsert_options = {
+            "update_conflicts": True,
+            "update_fields": ["value"],
+        }
+
+        if connection.vendor == "postgresql":
+            upsert_options["unique_fields"] = UNIQUE_FIELDS
+
+        elif connection.vendor != "mysql":
+            raise CommandError(
+                f"Unsupported database backend for this importer: "
+                f"{connection.vendor}"
+            )
+
         # All datasets are imported in one transaction.
         try:
             with transaction.atomic():
@@ -176,8 +203,7 @@ class Command(BaseCommand):
                     WeatherRecord.objects.bulk_create(
                         batch,
                         batch_size=batch_size,
-                        update_conflicts=True,
-                        update_fields=["value"],
+                        **upsert_options,
                     )
 
                     imported_so_far = min(
@@ -186,7 +212,8 @@ class Command(BaseCommand):
                     )
 
                     self.stdout.write(
-                        f"  Processed {imported_so_far:,}/{total_records:,}"
+                        f"  Processed {imported_so_far:,}/"
+                        f"{total_records:,}"
                     )
 
         except Exception as error:
