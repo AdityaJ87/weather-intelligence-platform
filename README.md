@@ -6,6 +6,10 @@ A historical climate data analysis platform built with Django, Django REST Frame
 
 **GitHub repository:** https://github.com/AdityaJ87/weather-intelligence-platform
 
+## System Architecture
+
+![Climate Data Intelligence Platform Architecture](docs/screenshots/architecture.png)
+
 ## Dashboard preview
 
 ### Overview
