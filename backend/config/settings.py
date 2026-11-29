@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "weather",
+    "weather_rag.apps.WeatherRagConfig",
 ]
 
 
@@ -152,6 +153,25 @@ else:
             },
         }
     }
+
+# --------------------------------------------------
+# RAG DATABASE CONFIGURATION
+# Neon PostgreSQL with pgvector
+# --------------------------------------------------
+
+RAG_DATABASE_URL = os.getenv("RAG_DATABASE_URL")
+
+if not RAG_DATABASE_URL:
+    raise ImproperlyConfigured(
+        "RAG_DATABASE_URL must be configured for RAG functionality."
+    )
+
+DATABASES["rag"] = dj_database_url.parse(
+    RAG_DATABASE_URL,
+    conn_max_age=600,
+    conn_health_checks=True,
+    ssl_require=True,
+)
 
 
 # --------------------------------------------------
@@ -263,3 +283,8 @@ REST_FRAMEWORK = {
         "rest_framework.renderers.BrowsableAPIRenderer",
     ],
 }
+
+
+DATABASE_ROUTERS = [
+    "config.db_routers.WeatherRAGDatabaseRouter",
+]
