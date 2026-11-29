@@ -214,6 +214,4 @@ The backend API test suite previously passed 9 tests. Re-run checks and tests af
 
 Climate observations are sourced from the **UK Met Office** and its UK and regional climate series. This is an independent software and data-analysis project. Refer to the Met Office for authoritative dataset definitions, updates, and records.
 
-## License
 
-No license is currently specified. Add a license before redistributing this project.
