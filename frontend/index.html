@@ -2,34 +2,47 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description" content="Explore historical UK climate observations, long-term trends and seasonal patterns.">
+    <meta name="description"
+          content="Explore historical UK climate observations, long-term trends and seasonal patterns.">
+
+    <meta name="theme-color" content="#ffffff">
 
     <title>UK Climate Intelligence | Data Explorer</title>
 
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
 
-    <!-- Existing dashboard stylesheet -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
 
-    <!-- AI assistant stylesheet -->
-    <link rel="stylesheet" href="{% static 'css/assistant.css' %}">
+    <!-- AI Assistant CSS -->
+    <link rel="stylesheet" href="/static/css/assistant.css">
 
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- HTML Sanitizer -->
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
 </head>
 
 <body>
 
 <div class="app-shell">
 
-    <!-- SIDEBAR -->
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
     <aside class="sidebar">
 
         <div class="brand">
@@ -65,7 +78,6 @@
                 Seasonal analysis
             </a>
 
-            <!-- AI ASSISTANT NAVIGATION -->
             <a href="#ai-assistant" class="nav-link">
                 <span class="nav-icon">✧</span>
                 AI Assistant
@@ -87,10 +99,14 @@
     </aside>
 
 
-    <!-- MAIN CONTENT -->
+    <!-- =====================================================
+         MAIN CONTENT
+    ====================================================== -->
+
     <main class="main-content">
 
         <!-- TOP BAR -->
+
         <header class="topbar">
 
             <div class="breadcrumb">
@@ -109,7 +125,10 @@
         </header>
 
 
-        <!-- PAGE INTRO -->
+        <!-- =================================================
+             PAGE INTRODUCTION
+        ================================================== -->
+
         <section class="page-intro" id="overview">
 
             <div>
@@ -147,7 +166,10 @@
         </section>
 
 
-        <!-- KPI SECTION -->
+        <!-- =================================================
+             KPI SECTION
+        ================================================== -->
+
         <section class="dashboard-section">
 
             <div class="section-heading">
@@ -163,10 +185,10 @@
 
             </div>
 
-
             <div class="kpi-grid">
 
                 <!-- TOTAL OBSERVATIONS -->
+
                 <article class="kpi-card">
 
                     <div class="kpi-top">
@@ -184,6 +206,7 @@
 
 
                 <!-- AVERAGE -->
+
                 <article class="kpi-card">
 
                     <div class="kpi-top">
@@ -204,6 +227,7 @@
 
 
                 <!-- MINIMUM -->
+
                 <article class="kpi-card">
 
                     <div class="kpi-top">
@@ -224,6 +248,7 @@
 
 
                 <!-- MAXIMUM -->
+
                 <article class="kpi-card">
 
                     <div class="kpi-top">
@@ -247,7 +272,10 @@
         </section>
 
 
-        <!-- FILTER PANEL -->
+        <!-- =================================================
+             FILTER PANEL
+        ================================================== -->
+
         <section class="dashboard-section">
 
             <div class="section-heading">
@@ -258,7 +286,6 @@
                 </div>
 
             </div>
-
 
             <div class="filter-panel">
 
@@ -273,10 +300,10 @@
 
                 </div>
 
-
                 <div class="filter-controls">
 
                     <!-- START YEAR -->
+
                     <div class="filter-group">
 
                         <label for="startYear">FROM YEAR</label>
@@ -293,6 +320,7 @@
 
 
                     <!-- END YEAR -->
+
                     <div class="filter-group">
 
                         <label for="endYear">TO YEAR</label>
@@ -309,6 +337,7 @@
 
 
                     <!-- PARAMETER -->
+
                     <div class="filter-group">
 
                         <label for="parameter">PARAMETER</label>
@@ -321,6 +350,7 @@
 
 
                     <!-- REGION -->
+
                     <div class="filter-group">
 
                         <label for="region">REGION</label>
@@ -333,6 +363,7 @@
 
 
                     <!-- ACTIONS -->
+
                     <div class="filter-actions">
 
                         <button
@@ -360,7 +391,10 @@
         </section>
 
 
-        <!-- ANNUAL TREND -->
+        <!-- =================================================
+             ANNUAL CLIMATE TRENDS
+        ================================================== -->
+
         <section
             id="temperature-trends"
             class="dashboard-section"
@@ -394,7 +428,6 @@
 
             </div>
 
-
             <div class="chart-card chart-card-large">
 
                 <div class="chart-card-header">
@@ -413,7 +446,6 @@
 
                 </div>
 
-
                 <div class="chart-container chart-container-large">
                     <canvas id="temperatureChart"></canvas>
                 </div>
@@ -423,11 +455,14 @@
         </section>
 
 
-        <!-- MONTHLY AND SEASONAL ANALYSIS -->
+        <!-- =================================================
+             MONTHLY AND SEASONAL ANALYSIS
+        ================================================== -->
+
         <div class="analysis-grid">
 
-
             <!-- MONTHLY ANALYSIS -->
+
             <section
                 id="monthly-analysis"
                 class="dashboard-section"
@@ -452,19 +487,16 @@
 
                 </div>
 
-
                 <div class="chart-card">
 
                     <div class="chart-card-header">
 
                         <div>
                             <span class="chart-overline">12 MONTHS</span>
-
                             <h3>Monthly averages</h3>
                         </div>
 
                     </div>
-
 
                     <div class="chart-container">
                         <canvas id="monthlyChart"></canvas>
@@ -476,6 +508,7 @@
 
 
             <!-- SEASONAL ANALYSIS -->
+
             <section
                 id="seasonal-analysis"
                 class="dashboard-section"
@@ -500,19 +533,16 @@
 
                 </div>
 
-
                 <div class="chart-card">
 
                     <div class="chart-card-header">
 
                         <div>
                             <span class="chart-overline">SEASONAL SERIES</span>
-
                             <h3>Seasonal averages</h3>
                         </div>
 
                     </div>
-
 
                     <div class="chart-container">
                         <canvas id="seasonalChart"></canvas>
@@ -537,6 +567,7 @@
             <div class="section-heading chart-heading">
 
                 <div>
+
                     <div class="eyebrow">
                         INTELLIGENT CLIMATE ANALYSIS
                     </div>
@@ -546,10 +577,11 @@
                     <p class="section-description">
                         Explore historical UK climate observations using natural language.
                     </p>
+
                 </div>
 
                 <span class="chart-unit">
-                    GEMINI + RAG
+                    GROQ + RAG
                 </span>
 
             </div>
@@ -558,14 +590,16 @@
             <div class="assistant-card">
 
                 <!-- ASSISTANT HEADER -->
+
                 <div class="assistant-header">
 
                     <div class="assistant-avatar">✧</div>
 
                     <div>
                         <h3>Climate Intelligence Assistant</h3>
+
                         <p>
-                            Powered by Gemini and the UK climate database
+                            Powered by Groq AI and the UK climate database
                         </p>
                     </div>
 
@@ -578,6 +612,7 @@
 
 
                 <!-- SUGGESTED QUESTIONS -->
+
                 <div class="assistant-suggestions">
 
                     <p class="assistant-suggestions-label">
@@ -612,11 +647,13 @@
 
 
                 <!-- CHAT MESSAGES -->
+
                 <div
                     id="assistantMessages"
                     class="assistant-messages"
                     aria-live="polite"
                     aria-label="Assistant conversation"
+                    aria-relevant="additions"
                 >
 
                     <div class="assistant-message assistant-response">
@@ -626,9 +663,11 @@
                         </div>
 
                         <div class="assistant-message-content">
+
                             Hello! I can help you explore UK historical
                             climate observations, compare regions, identify
                             extremes and understand climate patterns.
+
                         </div>
 
                     </div>
@@ -637,6 +676,7 @@
 
 
                 <!-- ERROR MESSAGE -->
+
                 <div
                     id="assistantError"
                     class="assistant-error"
@@ -646,6 +686,7 @@
 
 
                 <!-- CHAT INPUT -->
+
                 <form
                     id="assistantForm"
                     class="assistant-form"
@@ -675,9 +716,12 @@
 
 
                 <!-- DISCLAIMER -->
+
                 <div class="assistant-disclaimer">
+
                     AI-generated responses should be checked against the
                     underlying climate observations.
+
                 </div>
 
             </div>
@@ -685,7 +729,10 @@
         </section>
 
 
-        <!-- FOOTER -->
+        <!-- =================================================
+             FOOTER
+        ================================================== -->
+
         <footer class="footer">
 
             <div>
@@ -707,11 +754,15 @@
 </div>
 
 
-<!-- DASHBOARD JAVASCRIPT -->
-<script src="{% static 'js/app.js' %}"></script>
+<!-- =====================================================
+     JAVASCRIPT
+====================================================== -->
 
-<!-- AI ASSISTANT JAVASCRIPT -->
-<script src="{% static 'js/assistant.js' %}"></script>
+<!-- Dashboard functionality -->
+<script src="/static/js/app.js"></script>
+
+<!-- AI Assistant functionality -->
+<script src="/static/js/assistant.js"></script>
 
 </body>
 </html>

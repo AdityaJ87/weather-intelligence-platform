@@ -5,8 +5,15 @@ import logging
 from django.db import transaction
 
 from weather_rag.models import KnowledgeDocument, DocumentChunk
-from weather_rag.services.gemini_service import embed_documents
-from weather_rag.services.text_chunker import chunk_text, normalize_text
+from weather_rag.services.embedding_service import (
+    embed_documents,
+    EMBEDDING_DIMENSIONS,
+    EmbeddingServiceError,
+)
+from weather_rag.services.text_chunker import (
+    chunk_text,
+    normalize_text,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -20,6 +27,7 @@ class DocumentIngestionError(Exception):
 
 def hash_content(content):
     """Generate a SHA-256 hash of normalized document content."""
+
     normalized = normalize_text(content)
 
     if not normalized:
@@ -40,7 +48,8 @@ def ingest_document(
     overlap=150,
 ):
     """
-    Split a document, generate embeddings, and store it in Neon.
+    Split a document, generate NVIDIA embeddings,
+    and store it in Neon PostgreSQL.
 
     Returns:
         {
@@ -48,8 +57,6 @@ def ingest_document(
             "created": bool,
             "chunk_count": int
         }
-
-    Existing content hashes are skipped to prevent duplicate ingestion.
     """
 
     if not isinstance(title, str) or not title.strip():
@@ -68,7 +75,7 @@ def ingest_document(
     normalized_content = normalize_text(content)
     content_hash = hash_content(normalized_content)
 
-    # Check whether identical content has already been ingested.
+    # Check whether identical content already exists.
     existing_document = (
         KnowledgeDocument.objects.using(RAG_DATABASE)
         .filter(content_hash=content_hash)
@@ -89,7 +96,7 @@ def ingest_document(
             ).count(),
         }
 
-    # Split the document into overlapping chunks.
+    # Split document into overlapping chunks.
     chunks = chunk_text(
         normalized_content,
         chunk_size=chunk_size,
@@ -101,19 +108,17 @@ def ingest_document(
             "No valid chunks were generated."
         )
 
-    # Generate embeddings in batches.
+    # Generate NVIDIA embeddings in batches.
     embedded_chunks = []
 
     try:
         for start in range(0, len(chunks), EMBEDDING_BATCH_SIZE):
+
             batch = chunks[
                 start:start + EMBEDDING_BATCH_SIZE
             ]
 
-            vectors = embed_documents(
-                batch,
-                title=title,
-            )
+            vectors = embed_documents(batch)
 
             if len(vectors) != len(batch):
                 raise DocumentIngestionError(
@@ -121,14 +126,19 @@ def ingest_document(
                 )
 
             for chunk_text_value, vector in zip(batch, vectors):
-                embedded_chunks.append(
-                    {
-                        "content": chunk_text_value,
-                        "embedding": vector,
-                    }
-                )
+
+                if len(vector) != EMBEDDING_DIMENSIONS:
+                    raise DocumentIngestionError(
+                        "Invalid embedding dimensions."
+                    )
+
+                embedded_chunks.append({
+                    "content": chunk_text_value,
+                    "embedding": vector,
+                })
 
     except Exception as exc:
+
         logger.exception(
             "Failed to generate document embeddings: %s",
             title,
@@ -137,12 +147,18 @@ def ingest_document(
         if isinstance(exc, DocumentIngestionError):
             raise
 
+        if isinstance(exc, EmbeddingServiceError):
+            raise DocumentIngestionError(
+                "Unable to generate NVIDIA embeddings."
+            ) from exc
+
         raise DocumentIngestionError(
             "Unable to generate document embeddings."
         ) from exc
 
-    # Save document and all chunks together in Neon.
+    # Save document and chunks atomically in Neon.
     try:
+
         with transaction.atomic(using=RAG_DATABASE):
 
             document, created = (
@@ -160,6 +176,7 @@ def ingest_document(
             )
 
             if not created:
+
                 return {
                     "document": document,
                     "created": False,
@@ -177,6 +194,7 @@ def ingest_document(
                     metadata={
                         "chunk_index": index,
                         "total_chunks": len(embedded_chunks),
+                        "embedding_model": "nvidia/nemotron-3.5-embed-1b:free",
                     },
                 )
                 for index, item in enumerate(embedded_chunks)
@@ -199,6 +217,7 @@ def ingest_document(
         }
 
     except Exception as exc:
+
         logger.exception(
             "Failed to save document to Neon: %s",
             title,

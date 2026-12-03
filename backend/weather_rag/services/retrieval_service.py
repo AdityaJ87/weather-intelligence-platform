@@ -5,9 +5,9 @@ from django.db.models import F
 from pgvector.django import CosineDistance
 
 from weather_rag.models import DocumentChunk
-from weather_rag.services.gemini_service import (
+from weather_rag.services.embedding_service import (
     embed_query,
-    GeminiServiceError,
+    EmbeddingServiceError,
 )
 
 logger = logging.getLogger(__name__)
@@ -100,7 +100,7 @@ def retrieve_relevant_chunks(
 
         return retrieved_chunks
 
-    except GeminiServiceError as exc:
+    except EmbeddingServiceError as exc:
         logger.exception("Query embedding generation failed.")
         raise RetrievalError(
             "Unable to generate the search query embedding."
